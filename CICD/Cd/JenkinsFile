@@ -26,11 +26,11 @@ pipeline {
         stage('Validate parameters') {
             steps {
                 script {
-                    if (!params.REGISTRY_URL?.trim()) {
-                        error('REGISTRY_URL is required.')
+                    if (!params.https://github.com/nehazareen/ci-cd-pipeline-with-webhook.git?.trim()) {
+                        error('https://github.com/nehazareen/ci-cd-pipeline-with-webhook.git is required.')
                     }
-                    if (!params.REGISTRY_CREDENTIALS_ID?.trim()) {
-                        error('REGISTRY_CREDENTIALS_ID is required.')
+                    if (!params.CICD/Ci/JenkinsFile?.trim()) {
+                        error('CICD/Ci/JenkinsFile is required.')
                     }
                     if (!params.IMAGE_NAME?.trim()) {
                         error('IMAGE_NAME is required.')
