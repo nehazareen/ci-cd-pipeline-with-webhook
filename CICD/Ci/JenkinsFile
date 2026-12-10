@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'web-app'
+        IMAGE_TAG = "${v1}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build image') {
+            steps {
+                sh 'docker build --tag "$IMAGE_NAME:$IMAGE_TAG" .'
+            }
+        }
+
+        stage('Test image') {
+            steps {
+                sh '''
+                    docker run --rm --entrypoint sh "$IMAGE_NAME:$IMAGE_TAG" -c \
+                        'test -s /usr/share/nginx/html/index.html && nginx -t'
+                '''
+            }
+        }
+    }
+}

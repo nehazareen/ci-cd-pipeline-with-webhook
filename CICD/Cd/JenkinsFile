@@ -1,0 +1,59 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'git clone https://github.com/devShaik010/web-app.git',
+            defaultValue: '',
+            description: 'Registry hostname, for example registry.example.com'
+        )
+       
+        string(
+            name: 'IMAGE_NAME',
+            defaultValue: 'web-app',
+            description: 'Image name, optionally including a namespace'
+        )
+    }
+
+    environment {
+        IMAGE_TAG = "${v1}"
+    }
+
+    stages {
+        stage('Validate parameters') {
+            steps {
+                script {
+                    if (!params.REGISTRY_URL?.trim()) {
+                        error('REGISTRY_URL is required.')
+                    }
+                    if (!params.REGISTRY_CREDENTIALS_ID?.trim()) {
+                        error('REGISTRY_CREDENTIALS_ID is required.')
+                    }
+                    if (!params.IMAGE_NAME?.trim()) {
+                        error('IMAGE_NAME is required.')
+                    }
+                }
+            }
+        }
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build and publish image') {
+            steps {
+                script {
+                    def image = docker.build("${params.IMAGE_NAME}:${env.IMAGE_TAG}")
+                    docker.withRegistry(
+                        "https://${params.REGISTRY_URL.trim()}",
+                        params.REGISTRY_CREDENTIALS_ID.trim()
+                    ) {
+                        image.push()
+                    }
+                }
+            }
+        }
+    }
+}
