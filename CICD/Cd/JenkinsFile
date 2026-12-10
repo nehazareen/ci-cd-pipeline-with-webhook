@@ -2,7 +2,7 @@ pipeline {
     agent any
  environment {
         IMAGE_NAME = 'web-app'
-        IMAGE_TAG = "${v1}
+        IMAGE_TAG = "${v1}"
         IMAGE_EXPOSE =8082
     }
 
