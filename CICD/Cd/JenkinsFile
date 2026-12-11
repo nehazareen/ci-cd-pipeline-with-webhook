@@ -6,6 +6,7 @@ pipeline {
         IMAGE_TAG = 'latest'
         CONTAINER_NAME = 'web-app'
         HOST_PORT = '8082'
+        CONTAINER_PORT = '80'
         
     }
 
