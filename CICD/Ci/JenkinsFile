@@ -3,29 +3,48 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'web-app'
-        IMAGE_TAG = "${v1}"
+        IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
     stages {
-        stage('Checkout') {
+        stage('Clone repository') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Build image') {
+        stage('Docker validation') {
+            steps {
+                sh '''
+                    command -v docker
+                    docker info >/dev/null
+                    test -f Dockerfile
+                '''
+            }
+        }
+
+        stage('Build Docker image') {
             steps {
                 sh 'docker build --tag "$IMAGE_NAME:$IMAGE_TAG" .'
             }
         }
 
-        stage('Test image') {
+        stage('Validate Docker image') {
             steps {
                 sh '''
                     docker run --rm --entrypoint sh "$IMAGE_NAME:$IMAGE_TAG" -c \
                         'test -s /usr/share/nginx/html/index.html && nginx -t'
                 '''
             }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded: ${IMAGE_NAME}:${IMAGE_TAG}"
+        }
+        failure {
+            echo 'Pipeline failed. Check the stage logs above for details.'
         }
     }
 }
