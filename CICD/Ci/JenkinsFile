@@ -1,5 +1,6 @@
 pipeline {
     agent any
+
     triggers {
         githubPush()
     }
@@ -11,6 +12,7 @@ pipeline {
     }
 
     stages {
+
         stage('Clone repository') {
             steps {
                 checkout scm
@@ -37,24 +39,25 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm --entrypoint sh "$IMAGE_NAME:$IMAGE_TAG" -c \
-                        'test -s /usr/share/nginx/html/index.html && nginx -t'
+                    'test -s /usr/share/nginx/html/index.html && nginx -t'
                 '''
             }
         }
-    }
-}
+
         stage('Trigger CD Pipeline') {
             steps {
                 build job: 'web-app-cd',
                       wait: false
             }
         }
+    }
+
     post {
         success {
             echo "Pipeline succeeded: ${IMAGE_NAME}:${IMAGE_TAG}"
         }
+
         failure {
             echo 'Pipeline failed. Check the stage logs above for details.'
         }
     }
-
