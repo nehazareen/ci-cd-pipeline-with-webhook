@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    triggers {
+        githubPush()
+    }
 
     environment {
         IMAGE_NAME = 'web-app'
@@ -40,6 +43,12 @@ pipeline {
         }
     }
 
+   stage('Trigger CD Pipeline') {
+            steps {
+                build job: 'web-app-cd',
+                      wait: false
+            }
+        }
     post {
         success {
             echo "Pipeline succeeded: ${IMAGE_NAME}:${IMAGE_TAG}"
